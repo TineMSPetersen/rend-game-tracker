@@ -7,6 +7,7 @@ import mechRouter from './routes/mechRoute.ts';
 import characterRouter from './routes/characterRoute.ts';
 import actionRouter from './routes/actionRoute.ts';
 import userRouter from './routes/userRoute.ts';
+import shopRouter from './routes/shopRoute.ts';
 
 // App Config
 const app = express();
@@ -23,6 +24,7 @@ app.use('/api/mech', mechRouter);
 app.use('/api/character', characterRouter)
 app.use('/api/action', actionRouter)
 app.use('/api/user', userRouter)
+app.use('/api/shop', shopRouter)
 
 app.get('/', (req, res) => {
   res.send("API is Working")

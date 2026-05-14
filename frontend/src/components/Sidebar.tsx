@@ -14,6 +14,9 @@ const Sidebar = () => {
         <NavLink to="/addcharacter" className="flex items-center gap-3 border border-gray-300 border-r-0 px-3 py-2 rounded-xs">
           <p className='hidden md:block'>Create New Character</p>
         </NavLink>
+        <NavLink to="/shop" className="flex items-center gap-3 border border-gray-300 border-r-0 px-3 py-2 rounded-xs">
+          <p className='hidden md:block'>Shop</p>
+        </NavLink>
       </div>
     </div>
   )
