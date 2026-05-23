@@ -1,9 +1,82 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { assets } from "../assets/assets";
+import { jwtDecode } from "jwt-decode";
+import Weapons from "../components/charactersheet/Weapons";
+import Melee from "../components/charactersheet/Melee";
+import Inventory from "../components/charactersheet/Inventory";
 
 type ShopProps = {
   backendUrl: string;
+  token: string;
+};
+
+type CharacterInfo = {
+  gs: number;
+  gun: {
+    gunId: {
+      name: string;
+      nickname: string;
+      range_min: number;
+      range_max: number;
+      shots: number | string;
+      effects: {
+        type: string;
+        modifier: number;
+        positive: boolean;
+      }[];
+      type: string;
+      subtype: string;
+      keywords: string[];
+      description: string;
+    };
+    ammo: CharacterAmmo[];
+    equipped: boolean;
+  }[];
+  melee: {
+    name: string;
+    ws: number;
+    attacks: Attack[];
+    damage_type: Damage_type[];
+    damage: Damage[];
+    special_rules: string;
+  }[];
+  inventory: {
+    itemId: {
+      name: string;
+      effects: string[];
+      risky: boolean;
+    };
+    amount: number;
+  }[];
+};
+
+type Attack = {
+  condition: string;
+  number: number;
+};
+
+type Damage_type = {
+  type: string;
+  strength: string | number;
+  condition: string;
+};
+
+type Damage = {
+  condition: string;
+  number: number | string;
+};
+
+type CharacterAmmo = {
+  ammoId: {
+    name: string;
+    damage_type: string;
+    strength: number;
+    damage: number;
+    special_effects: string;
+  };
+  amount: number;
+  selected: boolean;
 };
 
 type Effect = {
@@ -63,12 +136,35 @@ type Consumable = {
   price: number;
 };
 
+type ShoppingCart = {
+  cartItems: CartItem[];
+  amount: number;
+  priceTotal: number;
+}
+
 type CartItem = {
   id: string;
   amount: number;
 };
 
-const Shop: React.FC<ShopProps> = ({ backendUrl }) => {
+const Shop: React.FC<ShopProps> = ({ backendUrl, token }) => {
+  type TokenPayload = {
+    userId: string;
+    username: string;
+  };
+
+  type Characters = {
+    _id: string;
+    name: string;
+  };
+
+  const decoded = jwtDecode<TokenPayload>(token);
+  const userId = decoded.userId;
+
+  const [characterList, setCharacterList] = useState<Characters[]>([]);
+  const [chosenCharacter, setChosenCharacter] = useState("");
+  const [characterInfo, setCharacterInfo] = useState<CharacterInfo>();
+
   const [gun, setGun] = useState(false);
   const [melee, setMelee] = useState(false);
   const [ammo, setAmmo] = useState(false);
@@ -79,8 +175,43 @@ const Shop: React.FC<ShopProps> = ({ backendUrl }) => {
   const [ammoList, setAmmoList] = useState<Ammo[]>([]);
   const [consumableList, setConsumableList] = useState<Consumable[]>([]);
 
-  const [shoppingCart, setShoppingCart] = useState<CartItem[]>([]);
+  const [shoppingCart, setShoppingCart] = useState<ShoppingCart>();
   const [priceTotal, setPriceTotal] = useState(0);
+
+  const [showInventory, setShowInventory] = useState(false);
+
+  const getCharacterList = async () => {
+    try {
+      const response = await axios.post(
+        `${backendUrl}/api/character/usercharacters`,
+        { userId },
+      );
+
+      if (response.data.success) {
+        setCharacterList(response.data.characters);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const getCharacterInfo = async () => {
+    try {
+      console.log(chosenCharacter);
+
+      const response = await axios.post(
+        `${backendUrl}/api/character/get-character-info`,
+        { characterId: { id: chosenCharacter } },
+      );
+
+      if (response.data.success) {
+        setCharacterInfo(response.data.characterData);
+        console.log(response.data.characterData);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const getGunList = async () => {
     const response = await axios.get(`${backendUrl}/api/shop/gun`);
@@ -130,6 +261,15 @@ const Shop: React.FC<ShopProps> = ({ backendUrl }) => {
     getConsumableList();
   }, [consumable]);
 
+  useEffect(() => {
+    getCharacterList();
+  }, []);
+
+  useEffect(() => {
+    if (!chosenCharacter) return;
+    getCharacterInfo();
+  }, [chosenCharacter]);
+
   const shortenNumber = (num: number): string => {
     if (num >= 1_000_000) {
       const val = num / 1_000_000;
@@ -145,12 +285,48 @@ const Shop: React.FC<ShopProps> = ({ backendUrl }) => {
   return (
     <div>
       <h1 className="text-4xl font-bold mb-5">Shop</h1>
-      <div className="mb-10">
-        <h2 className="text-2xl font-bold">Pick character:</h2>
-        <select className="border-2 border-black block py-2 px-4 rounded-md text-sm">
-          <option>Character 1</option>
-          <option>Character 2</option>
-        </select>
+      <div className="mb-10 grid grid-cols-[1fr_3fr]">
+        <div>
+          <h2 className="text-2xl font-bold">Pick character:</h2>
+          <select
+            onChange={(e) => setChosenCharacter(e.target.value)}
+            className="border-2 border-black block py-2 px-4 rounded-md text-sm"
+          >
+            {characterList.length > 1 ? <option>Pick Character</option> : null}
+
+            {characterList.map((character, index) => (
+              <option key={index} value={character._id}>
+                {character.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {chosenCharacter != "" && characterInfo != null ? (
+          <div>
+            <h2 className="text-2xl font-bold">
+              Available Funds: {shortenNumber(characterInfo.gs)} GS
+            </h2>
+
+            <h2 className="text-xl font-bold mt-5">Inventory:</h2>
+            <button
+              onClick={() => setShowInventory(!showInventory)}
+              className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-2"
+            >
+              Show / Hide Inventory
+            </button>
+
+            {showInventory && (
+              <div>
+                <Weapons gun={characterInfo.gun} />
+                <Melee melee={characterInfo.melee} />
+                <Inventory inventory={characterInfo.inventory} />
+              </div>
+            )}
+          </div>
+        ) : (
+          ""
+        )}
       </div>
 
       <div>
@@ -249,7 +425,7 @@ const Shop: React.FC<ShopProps> = ({ backendUrl }) => {
                     <p className="text-lg">
                       WS: {melee.ws} | Attacks:{" "}
                       {melee.attacks.map((attack, index) => (
-                        <span>
+                        <span key={index}>
                           {attack.condition === "none" ? "" : attack.condition}{" "}
                           {attack.number} {index > 0 && " - "}
                         </span>
@@ -379,10 +555,10 @@ const Shop: React.FC<ShopProps> = ({ backendUrl }) => {
         <div className="flex gap-2 items-center justify-center">
           <img width={30} src={assets.cart} />
           <p className="text-white">
-            Items: {shoppingCart.length} | Price: {shortenNumber(priceTotal)} GS
+            Items: {shoppingCart?.amount || 0} | Price: {shortenNumber(priceTotal)} GS
           </p>
         </div>
-        <button className="bg-white rounded-md text-black text-sm py-1 px-3">
+        <button className="bg-white rounded-md text-black text-sm py-1 px-3 cursor-pointer">
           Checkout
         </button>
       </div>
