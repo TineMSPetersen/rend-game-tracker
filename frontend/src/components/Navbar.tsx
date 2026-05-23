@@ -6,7 +6,7 @@ import { assets } from "../assets/assets"
 
 const Navbar = () => {
   return (
-    <div className='flex items-center py-2 px-[4%] justify-between border-b-2 border-gray-300'>
+    <div className='flex items-center py-2 px-[4%] justify-between border-b-2 border-gray-300 bg-white z-50'>
       <NavLink to={"/"}>
         <div className='flex gap-2 items-center'>
         <img src={assets.logo} className='w-16' alt="logo" />
