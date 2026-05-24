@@ -157,10 +157,12 @@ const GetCharacterInfo = async (
   try {
     const { characterId } = req.body;
 
+    console.log(characterId)
+
     if (!characterId.id || typeof characterId.id !== "string") {
       return res
         .status(400)
-        .json({ success: false, message: "Invalid comic Id" });
+        .json({ success: false, message: "Invalid Id" });
     }
 
     const characterData = await characterModel
