@@ -139,11 +139,11 @@ type Consumable = {
 type ShoppingCart = {
   cartItems: CartItem[];
   amount: number;
-  priceTotal: number;
-}
+};
 
 type CartItem = {
   id: string;
+  price: number;
   amount: number;
 };
 
@@ -239,6 +239,42 @@ const Shop: React.FC<ShopProps> = ({ backendUrl, token }) => {
     if (response.data.success) {
       setConsumableList(response.data.consumables || []);
     }
+  };
+
+  const addToCart = (id: string, price: number) => {
+    setShoppingCart((prev) => {
+      const existing = prev?.cartItems ?? [];
+      const found = existing.find((i) => i.id === id);
+      const next = found
+        ? existing.map((i) =>
+            i.id === id ? { ...i, amount: i.amount + 1 } : i,
+          )
+        : [...existing, { id, price, amount: 1 }];
+      return {
+        cartItems: next,
+        amount: next.reduce((s, i) => s + i.amount, 0),
+      };
+    });
+    setPriceTotal((prev) => prev + price);
+  };
+
+  const removeFromCart = (id: string, price: number) => {
+    setShoppingCart((prev) => {
+      if (!prev) return prev;
+      const found = prev.cartItems.find((i) => i.id === id);
+      if (!found) return prev;
+      const next =
+        found.amount === 1
+          ? prev.cartItems.filter((i) => i.id !== id)
+          : prev.cartItems.map((i) =>
+              i.id === id ? { ...i, amount: i.amount - 1 } : i,
+            );
+      return {
+        cartItems: next,
+        amount: next.reduce((s, i) => s + i.amount, 0),
+      };
+    });
+    setPriceTotal((prev) => Math.max(0, prev - price));
   };
 
   useEffect(() => {
@@ -403,7 +439,7 @@ const Shop: React.FC<ShopProps> = ({ backendUrl, token }) => {
                   <p className="text-2xl font-bold">
                     Price: {shortenNumber(gun.price)} GS
                   </p>
-                  <button className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-2">
+                  <button onClick={() => addToCart(gun.name, gun.price)} className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-2">
                     Add To Cart
                   </button>
                 </li>
@@ -465,7 +501,7 @@ const Shop: React.FC<ShopProps> = ({ backendUrl, token }) => {
                     <p className="text-2xl font-bold">
                       Price: {shortenNumber(melee.price)} GS
                     </p>
-                    <button className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-2">
+                    <button onClick={() => addToCart(melee.name, melee.price)} className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-2">
                       Add To Cart
                     </button>
                   </div>
@@ -501,7 +537,7 @@ const Shop: React.FC<ShopProps> = ({ backendUrl, token }) => {
                   <p className="text-2xl font-bold">
                     Price: {shortenNumber(ammo.price)} GS
                   </p>
-                  <button className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-2">
+                  <button onClick={() => addToCart(ammo.name, ammo.price)} className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-2">
                     Add To Cart
                   </button>
                 </li>
@@ -536,7 +572,7 @@ const Shop: React.FC<ShopProps> = ({ backendUrl, token }) => {
                   <p className="text-2xl font-bold">
                     Price: {shortenNumber(item.price)} GS
                   </p>
-                  <button className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-2">
+                  <button onClick={() => addToCart(item.name, item.price)} className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-2">
                     Add To Cart
                   </button>
                 </li>
@@ -555,7 +591,8 @@ const Shop: React.FC<ShopProps> = ({ backendUrl, token }) => {
         <div className="flex gap-2 items-center justify-center">
           <img width={30} src={assets.cart} />
           <p className="text-white">
-            Items: {shoppingCart?.amount || 0} | Price: {shortenNumber(priceTotal)} GS
+            Items: {shoppingCart?.amount || 0} | Price:{" "}
+            {shortenNumber(priceTotal)} GS
           </p>
         </div>
         <button className="bg-white rounded-md text-black text-sm py-1 px-3 cursor-pointer">
