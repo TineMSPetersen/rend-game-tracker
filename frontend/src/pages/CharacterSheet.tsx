@@ -195,15 +195,15 @@ const CharacterSheet: React.FC<CharacterSheetProps> = ({
               />
             )}
         </div>
-        <div id="mech" className="py-10 grid grid-cols-[5fr_2fr] gap-10">
+        <div id="mech" className="py-10 2xl:grid 2xl:grid-cols-[5fr_2fr] gap-10">
           <Mech mech={characterInfo.mech} structure={characterInfo.structure} />
-          <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-10 mt-5 2xl:mt-0">
             <Inventory inventory={characterInfo.inventory} />
             <StatusEffects status_effects={characterInfo.status_effects} />
           </div>
         </div>
 
-        <div className="grid grid-cols-[3fr_6fr] gap-10">
+        <div className="2xl:grid 2xl:grid-cols-[3fr_6fr] gap-10">
           <section id="left" className="flex flex-col gap-10">
             <MechUpgrades mechUpgrades={characterInfo.mechUpgrades} />
             <CharacterSkills characterSkills={characterInfo.skills} />
@@ -227,7 +227,7 @@ const CharacterSheet: React.FC<CharacterSheetProps> = ({
           origin={characterInfo.origin}
           alignment={characterInfo.alignment}
         />
-        <div className="grid grid-cols-[2fr_4fr_4fr] gap-10 mt-10">
+        <div className="flex flex-col 2xl:grid 2xl:grid-cols-[2fr_4fr_4fr] gap-10 mt-10">
           <Reputation reputation={characterInfo.reputation} />
           <CharacterSkills characterSkills={characterInfo.skills} />
           <Inventory inventory={characterInfo.inventory} />
