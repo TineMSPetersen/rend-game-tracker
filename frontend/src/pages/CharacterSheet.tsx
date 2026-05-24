@@ -144,34 +144,34 @@ const CharacterSheet: React.FC<CharacterSheetProps> = ({
           </div>
         )}
 
-        <div className="flex justify-center gap-10 pb-10">
+        <div className="flex flex-col lg:flex-row justify-center gap-1 lg:gap-10 mt-5 mb-10">
           <button
             onClick={() => setAction("attack")}
-            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-5"
+            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer"
           >
             Attack
           </button>
           <button
             onClick={() => setAction("useitem")}
-            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-5"
+            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer"
           >
             Use Item
           </button>
           <button
             onClick={() => setAction("structure")}
-            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-5"
+            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer"
           >
             Update Structure
           </button>
           <button
             onClick={() => setAction("ammo")}
-            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-5"
+            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer"
           >
             Load / Change Ammo
           </button>
           <button
             onClick={() => setAction("status")}
-            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer mt-5"
+            className="py-2 px-4 rounded-md text-white bg-black cursor-pointer"
           >
             Add / Remove Status Effect
           </button>
