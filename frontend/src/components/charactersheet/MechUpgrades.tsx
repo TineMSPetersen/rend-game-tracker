@@ -16,7 +16,7 @@ const MechUpgrades = ({ mechUpgrades }: MechUpgradeProps) => {
   return (
     <div id="mech_upgrades">
       <h3 className="text-2xl font-bold mb-5">Upgrades</h3>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col md:grid md:grid-cols-2 2xl:flex 2xl:flex-col gap-2">
         {mechUpgrades.map((item: MechUpgrade, index: number) => (
           <li
             key={index}

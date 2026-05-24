@@ -17,7 +17,7 @@ const CharacterSkills = ({ characterSkills }: CharacterSkillProps) => {
       {characterSkills.length === 0 ? (
         <p className="border-2 border-black rounded-md py-2 px-4">No Skills</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col md:grid md:grid-cols-2 2xl:flex 2xl:flex-col gap-2">
           {characterSkills?.map((item, index) => (
             <li
               key={index}
