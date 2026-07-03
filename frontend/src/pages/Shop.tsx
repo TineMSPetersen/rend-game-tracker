@@ -258,7 +258,7 @@ const Shop: React.FC<ShopProps> = ({ backendUrl, token }) => {
     setPriceTotal((prev) => prev + price);
   };
 
-  const removeFromCart = (id: string, price: number) => {
+  /* const removeFromCart = (id: string, price: number) => {
     setShoppingCart((prev) => {
       if (!prev) return prev;
       const found = prev.cartItems.find((i) => i.id === id);
@@ -275,7 +275,7 @@ const Shop: React.FC<ShopProps> = ({ backendUrl, token }) => {
       };
     });
     setPriceTotal((prev) => Math.max(0, prev - price));
-  };
+  }; */
 
   useEffect(() => {
     if (!gun) return;

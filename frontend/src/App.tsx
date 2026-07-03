@@ -10,6 +10,7 @@ import { useState } from "react";
 import { ToastContainer } from "react-toastify";
 import MyCharacters from "./pages/MyCharacters";
 import Shop from "./pages/Shop";
+import Store from "./pages/Store";
 
 const App = () => {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
@@ -32,6 +33,7 @@ const App = () => {
             <Route path="/characters" element={<CharacterList backendUrl={backendUrl} />} />
             <Route path="/my-characters" element={<MyCharacters backendUrl={backendUrl} token={token} /> } />
             <Route path="/shop" element={<Shop backendUrl={backendUrl} token={token} />} />
+            <Route path="/store" element={<Store backendUrl={backendUrl} token={token} />} />
           </Routes>
         </div>
         </div>
