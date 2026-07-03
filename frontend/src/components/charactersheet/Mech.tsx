@@ -40,7 +40,7 @@ const Mech = ({ mech, structure }: MechProps) => {
   return (
     <section
       id="mech"
-      className="grid grid-cols-[2fr_5fr_4fr] gap-10 items-center"
+      className="xl:grid xl:grid-cols-[2fr_5fr_4fr] gap-10 items-center"
     >
       <section id="stats">
         <div className="flex flex-col items-center justify-center mb-5 relative group">
@@ -55,7 +55,7 @@ const Mech = ({ mech, structure }: MechProps) => {
             Movement
           </div>
         </div>
-        <ul className="grid grid-cols-2 gap-5">
+        <ul className="grid grid-cols-3 md:grid-cols-6 xl:grid-cols-2 gap-5 mb-10 xl:mb-0">
           <li className="flex flex-col items-center relative group">
             <div className="w-10 h-10 flex items-center justify-center border-2 border-black rounded-md bg-white text-lg font-bold">
               {mech.stats.kn}
@@ -138,7 +138,7 @@ const Mech = ({ mech, structure }: MechProps) => {
 
       <section
         id="structure"
-        className="flex gap-20 justify-center items-center"
+        className="flex gap-20 justify-center items-center mt-10 xl:mt-0"
       >
         <div className="flex flex-col gap-5">
           <div className="flex flex-col items-center relative group">

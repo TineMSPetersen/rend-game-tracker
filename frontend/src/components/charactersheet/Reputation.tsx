@@ -30,7 +30,7 @@ const Reputation = ({ reputation }: ReputationProps) => {
   return (
     <div id="reputation">
       <h3 className="text-2xl font-bold mb-5">Reputation</h3>
-      <ul className="flex flex-col gap-2">
+      <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:flex 2xl:flex-col gap-10 2xl:gap-2">
 
         <li className="flex gap-2 items-center">
           <div className="relative group">
